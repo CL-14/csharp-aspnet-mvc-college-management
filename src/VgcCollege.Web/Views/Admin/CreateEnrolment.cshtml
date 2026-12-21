@@ -28,7 +28,10 @@
             <div class="mb-3">
                 <label asp-for="Status" class="form-label fw-semibold"></label>
                 <select asp-for="Status" class="form-select">
-                    <option>Active</option><option>Withdrawn</option><option>Completed</option>
+                    @foreach (var st in CourseEnrolment.AllowedStatuses)
+                    {
+                        <option>@st</option>
+                    }
                 </select>
             </div>
             <div class="d-flex gap-2">

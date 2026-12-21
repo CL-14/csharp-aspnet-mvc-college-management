@@ -8,6 +8,9 @@ namespace VgcCollege.Web.Models;
 /// </summary>
 public class CourseEnrolment
 {
+    /// <summary>The only values Status may take. Shared by the views and the controller.</summary>
+    public static readonly string[] AllowedStatuses = { "Active", "Withdrawn", "Completed" };
+
     public int Id { get; set; }
 
     public int StudentProfileId { get; set; }

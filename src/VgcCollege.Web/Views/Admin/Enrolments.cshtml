@@ -47,7 +47,7 @@
                         </td>
                         <td>
                             <div class="d-flex gap-1">
-                                @foreach (var st in new[] { "Active", "Withdrawn", "Completed" })
+                                @foreach (var st in CourseEnrolment.AllowedStatuses)
                                 {
                                     if (e.Status != st)
                                     {

@@ -371,6 +371,9 @@ public class AdminController : Controller
         if (alreadyEnrolled)
             ModelState.AddModelError("", "This student is already enrolled in that course.");
 
+        if (!CourseEnrolment.AllowedStatuses.Contains(model.Status))
+            ModelState.AddModelError(nameof(CourseEnrolment.Status), "Invalid enrolment status.");
+
         if (!ModelState.IsValid)
         {
             await PopulateStudentSelectList(model.StudentProfileId);
@@ -387,6 +390,9 @@ public class AdminController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateEnrolmentStatus(int id, string status)
     {
+        // Never store a value the form didn't offer
+        if (!CourseEnrolment.AllowedStatuses.Contains(status)) return BadRequest();
+
         var enrolment = await _db.CourseEnrolments.FindAsync(id);
         if (enrolment == null) return NotFound();
         enrolment.Status = status;

@@ -16,7 +16,7 @@ permissions:
   id-token: write
 
 env:
-  DOTNET_VERSION: "8.0.x"
+  DOTNET_VERSION: "10.0.x"
   TEST_PROJECT: "tests/VgcCollege.Tests/VgcCollege.Tests.csproj"
 
 jobs:

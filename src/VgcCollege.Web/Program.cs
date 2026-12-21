@@ -52,7 +52,9 @@ using (var scope = app.Services.CreateScope())
 // Order is critical first registered = outermost = runs first on request,
 // last on response.
 
-// 1. Exception handler, outermost so it catches errors from everything below
+// 1. Exception handler, outermost so it catches errors from everything below.
+// It is the app's only exception handler: the built-in UseExceptionHandler is
+// not added, because sitting inside this middleware it would catch everything first.
 app.UseMiddleware<VgcCollege.Web.Middleware.GlobalExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
@@ -61,7 +63,6 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
