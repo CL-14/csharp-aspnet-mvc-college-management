@@ -1,147 +1,165 @@
-# VGC College  Student Management System
+# VGC College: Student Management System
 
-ASP.NET Core 8 MVC application for managing college students, faculty, courses, enrolments, attendance, and academic results.
+[![CI](https://github.com/CL-14/csharp-aspnet-mvc-college-management/actions/workflows/ci.yml/badge.svg)](https://github.com/CL-14/csharp-aspnet-mvc-college-management/actions/workflows/ci.yml)
+[![Coverage report](https://img.shields.io/badge/coverage-report-blue)](https://cl-14.github.io/csharp-aspnet-mvc-college-management/)
+
+An ASP.NET Core 10 MVC application for running a multi-campus college: administrators manage branches,
+courses, enrolments and exams; faculty keep gradebooks and attendance for the courses they teach; students
+see their own grades, attendance and exam results once they are released.
+
+The focus is **role-based access done on the server**: every controller is locked to a role, every faculty
+query is filtered to the courses that faculty member teaches, and unreleased exam scores never leave the
+server. Integration tests log in as each role and check that this holds.
+
+Built as coursework for the BSc in Computing at Dorset College Dublin (2026), then upgraded and refactored.
+
+![Admin dashboard](docs/screenshots/admin-dashboard.png)
+
+| Faculty gradebook | Student exam results |
+| --- | --- |
+| ![Faculty gradebook](docs/screenshots/faculty-gradebook.png) | ![Student exam results, with an unreleased exam](docs/screenshots/student-exam-results.png) |
+| **Exam result release (admin)** | **Login with demo accounts** |
+| ![Exam result release](docs/screenshots/admin-exam-release.png) | ![Login page](docs/screenshots/login.png) |
 
 ---
 
-## Seeded Demo Accounts
+## Features
 
-| Role          | Email                | Password       |
-|---------------|----------------------|----------------|
-| Administrator | <admin@vgc.ie>         | Admin1234!     |
-| Faculty       | <faculty1@vgc.ie>      | Faculty1234!   |
-| Faculty       | <faculty2@vgc.ie>      | Faculty1234!   |
-| Student       | <student1@vgc.ie>      | Student1234!   |
-| Student       | <student2@vgc.ie>      | Student1234!   |
-| Student       | <student3@vgc.ie>      | Student1234!   |
-| Student       | <student4@vgc.ie>      | Student1234!   |
+| Role | Can do |
+| --- | --- |
+| **Administrator** | Manage branches, courses, students and faculty; assign faculty to courses (as Tutor, Lecturer or Lab Assistant); enrol students; create exams and assignments; release or lock exam results. |
+| **Faculty** | See only the courses they teach; record assignment results and exam results; take weekly attendance; view student contact details **only** for courses where they are the Tutor. |
+| **Student** | See their enrolments, attendance, assignment grades and exam results; edit their own contact details. Exam scores show as *Not yet available* until an admin releases them. |
 
-The seed data also includes 3 branches, 6 courses, 5 enrolments, 4 weeks of attendance records, 2 assignments per course, and both released and provisional exam results, so the app is immediately usable without manual data entry.
+## Tech stack
 
----
+- **ASP.NET Core 10 MVC** with Razor views
+- **ASP.NET Core Identity** with roles (Administrator, Faculty, Student)
+- **Entity Framework Core 10** with **SQLite** and code-first migrations
+- **Custom middleware** for global error handling, request timing and per-request logging scopes
+- **xUnit** unit and integration tests (`WebApplicationFactory`)
+- **GitHub Actions** CI: build, test, coverage report published to GitHub Pages
 
-## How to Run Locally
+## Run it locally
 
-### Prerequisites
-
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8)
-
-### Steps
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/Blur-mirror/oop-s2-3-mvc-75203.git
-cd oop-s2-3-mvc-75203
-
-# 2. Navigate to the web project
-cd src/VgcCollege.Web
-
-# 3. Run the app
-#    On the first run, EF Core will create the SQLite database (vgccollege.db)
-#    and seed all demo data automatically.
+git clone https://github.com/CL-14/csharp-aspnet-mvc-college-management.git
+cd csharp-aspnet-mvc-college-management/src/VgcCollege.Web
 dotnet run
 ```
 
-Then open your browser at `https://localhost:5001` (or the port shown in the terminal).
+Open the URL printed in the terminal (by default `http://localhost:5173`). On first run the app creates
+`vgccollege.db` next to the project, applies the migrations and seeds the demo data.
 
----
+### Demo accounts
 
-## How to Run Tests
+The login page lists these too: click one to fill in the form.
 
-```bash
-# From the solution root
-dotnet test
-```
+| Role | Email | Password |
+| --- | --- | --- |
+| Administrator | `admin@vgc.ie` | `Admin1234!` |
+| Faculty | `faculty1@vgc.ie`, `faculty2@vgc.ie` | `Faculty1234!` |
+| Student | `student1@vgc.ie` … `student4@vgc.ie` | `Student1234!` |
 
-Tests use the **EF Core InMemory** provider, no database file required. They are deterministic and safe to run in parallel.
+The seed data also includes 3 branches, 6 courses, 5 enrolments, 4 weeks of attendance, assignments with
+results, and exams with both released and provisional results, so every screen has something to show.
+It is generated with a fixed random seed, so a fresh database is always the same.
 
-### What the tests cover
+To start again from scratch, delete `vgccollege.db` and run the app again.
 
-| # | Test | Category |
-|---|------|----------|
-| 1–4 | Grade letter calculation (A/B/C/D/F thresholds) | Grade Logic |
-| 5 | Assignment result percentage calculation | Grade Logic |
-| 6 | Exam result percentage calculation | Grade Logic |
-| 7 | Duplicate enrolment detection | Enrolment Rules |
-| 8 | Student can enrol in multiple courses | Enrolment Rules |
-| 9 | Exam score hidden when `ResultsReleased = false` | Visibility Rules |
-| 10 | Exam score visible when `ResultsReleased = true` | Visibility Rules |
-| 11 | Faculty query filters, only own-course students visible | Auth Filtering |
-| 12 | Tutor role check grants contact detail access | Auth Filtering |
-| 13 | Attendance upsert updates existing week record | Attendance |
-| 14 | Score exceeding MaxScore is flagged as invalid | Validation |
-| 15 | Duplicate assignment result detection | Validation |
-
----
-
-## Project Structure
-
-```
-oop-s2-3-mvc-75203/
-├── src/
-│   └── VgcCollege.Web/          # Main MVC application
-│       ├── Controllers/
-│       │   ├── AdminController.cs    # Admin CRUD (branches, courses, enrolments, exam release)
-│       │   ├── FacultyController.cs  # Faculty gradebook, attendance, contact details
-│       │   ├── StudentController.cs  # Student self-service, exam result gating
-│       │   └── HomeController.cs     # Public landing + role redirect
-│       ├── Data/
-│       │   ├── ApplicationDbContext.cs  # EF Core context + all relationship config
-│       │   └── DbSeeder.cs             # Bogus-powered seed data
-│       ├── Models/               # Domain entities + ApplicationUser
-│       └── Views/                # Razor views per controller
-├── tests/
-│   └── VgcCollege.Tests/        # xUnit test project
-│       └── VgcCollegeTests.cs   # 15 tests (InMemory EF)
-└── .github/
-    └── workflows/
-        └── ci.yml               # GitHub Actions: restore - build - test
-```
-
----
-
-## Design Decisions
-
-### Authorization
-
-- Every controller and action that requires a role uses `[Authorize(Roles = "...")]`.
-- Controller-level attributes protect entire controller classes; no action is reachable without the correct role.
-- Data access is **also filtered server-side** inside each query (e.g. `FacultyController` joins through `FacultyCourseAssignments` to ensure faculty only query their own students). Hiding links in the UI alone would not be sufficient.
-
-### Exam Result Release
-
-- `Exam.ResultsReleased` is a simple boolean set by Admins via the Exams page.
-- `StudentController.ExamResults` maps results to a `StudentExamResultViewModel` where `Score` and `Grade` are nullable, they are set to `null` when `!exam.ResultsReleased`. This means even if someone inspects the raw HTTP response, the values are absent.
-
-### Faculty Contact Access
-
-- Faculty with the role `"Tutor"` in `FacultyCourseAssignment` may view student contact details.
-- Faculty with `"Lecturer"` or `"Lab Assistant"` roles cannot.
-- This is enforced by filtering `FacultyCourseAssignment.Role == "Tutor"` in the server-side query.
-
-### Cascade Deletes
-
-- Deleting a `CourseEnrolment` cascades to its `AttendanceRecord` rows.
-- Deleting a `Course` cascades to `Assignment`, `Exam`, and their results.
-- Deleting a `Branch` is **restricted** if it still has courses (explicit guard in AdminController).
-
-### Seeding
-
-- `DbSeeder.EnsureSeeded` is called at startup and is a no-op if any branches already exist.
-- [Bogus](https://github.com/bchavez/Bogus) generates realistic names, phone numbers, and addresses with a fixed seed (`42`) so data is identical on every fresh run.
-
-### Database
-
-- SQLite via EF Core. The `.db` file is created automatically beside the app on first run.
-- Migrations are included in `src/VgcCollege.Web/Migrations/`, run `dotnet ef database update` from the web project folder if you need to reset and re-apply manually.
-
----
-
-## Running Migrations Manually (optional)
+## Tests
 
 ```bash
+dotnet test        # from the repository root
+```
+
+26 tests in two groups:
+
+- **Unit tests** (`tests/VgcCollege.Tests/Unit`): grade letter boundaries and percentage calculations.
+- **Integration tests** (`tests/VgcCollege.Tests/Integration`): the real application runs in memory
+  against a throwaway SQLite database seeded with the demo data. Each test logs in through the real login
+  form as an admin, faculty member or student, then requests pages or submits forms (with anti-forgery
+  tokens) and checks the response and the database.
+
+| Integration test | What it proves |
+| --- | --- |
+| Anonymous user is sent to login | `/Admin`, `/Faculty` and `/Student` all require sign-in. |
+| Student cannot open admin area | Role attributes are enforced. |
+| Student never sees an unreleased score | The provisional score is absent from the HTML, while the released one is shown. |
+| Faculty cannot open another lecturer's course data | Attendance, result editing and course student lists are denied to faculty who don't teach the course. |
+| Contacts only for Tutor courses | A Lecturer can't see contact details of students in that course. |
+| Duplicate enrolment rejected | Enrolling a student twice re-shows the form with an error; nothing is stored. |
+| Unknown enrolment status rejected | Posting a status outside the allowed list returns 400. |
+| Score above maximum rejected | A result above the assignment's max score is not stored. |
+| Attendance upsert | Recording the same week twice updates the record instead of duplicating it. |
+
+## Project structure
+
+```
+├── src/VgcCollege.Web/
+│   ├── Controllers/        Admin, Faculty, Student and Home controllers
+│   ├── Data/               DbContext, seeder and EF Core migrations
+│   ├── Middleware/         Exception handling, request timing, user logging scope
+│   ├── Models/             Domain entities and ApplicationUser
+│   ├── Views/              Razor views per controller
+│   └── Areas/Identity/     Customised login page
+├── tests/VgcCollege.Tests/
+│   ├── Unit/               Domain logic tests
+│   └── Integration/        WebApplicationFactory tests and helpers
+└── .github/workflows/      CI: build, test, coverage to GitHub Pages
+```
+
+## Design decisions
+
+### Authorization is enforced on the server, twice
+
+- Each controller has `[Authorize(Roles = "...")]`, so no action is reachable with the wrong role.
+- Inside `FacultyController`, every query and every form submission checks that the course belongs to the
+  signed-in faculty member, and returns *Access Denied* otherwise. Hiding links in the UI alone would not
+  stop someone typing another course's URL.
+- Students can only ever load their own profile; the profile ID is never taken from the request.
+
+### Exam result release
+
+`Exam.ResultsReleased` is set by administrators. When it is false, `StudentController.ExamResults` sets the
+score and grade in the view model to `null`, and the view shows *Not yet available*. The score is never sent
+to the browser, so it can't be found by inspecting the page.
+
+### Faculty contact access
+
+Faculty assigned to a course as **Tutor** can see contact details of its students. **Lecturer** and
+**Lab Assistant** assignments cannot. This is a filter in the server-side query, not a hidden column.
+
+### Middleware pipeline
+
+Registered in this order in `Program.cs`:
+
+1. **`GlobalExceptionMiddleware`** is outermost, so it catches anything thrown below it. It logs the full
+   exception and returns a generic error page (or JSON for API-style requests) without leaking details.
+   In Development it re-throws instead, so the developer exception page still shows the stack trace.
+2. **`RequestTimingMiddleware`** times each request, including authentication, and logs a warning for
+   anything slower than 500 ms.
+3. **`UserEnrichmentMiddleware`** runs after authentication and opens a logging scope with the user's name
+   and role, so every log entry written during the request carries them. It also logs a warning when a
+   request is denied, which shows attempts to reach other users' data.
+
+### Data rules
+
+- Deleting an enrolment deletes its attendance records; deleting a course deletes its assignments, exams
+  and their results. A branch can't be deleted while it still has courses.
+- Enrolment status is limited to `Active`, `Withdrawn` and `Completed`.
+- Scores are rounded to two decimal places and can't exceed the assignment's or exam's maximum.
+
+## Database migrations
+
+Migrations live in `src/VgcCollege.Web/Data/Migrations` and are applied automatically at startup.
+To rebuild the database by hand:
+
+```bash
+dotnet tool install --global dotnet-ef   # once
 cd src/VgcCollege.Web
 dotnet ef database drop --force
 dotnet ef database update
-dotnet run
 ```
