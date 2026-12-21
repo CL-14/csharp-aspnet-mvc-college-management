@@ -1,4 +1,3 @@
-using Bogus;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VgcCollege.Web.Models;
@@ -7,7 +6,9 @@ namespace VgcCollege.Web.Data;
 
 /// <summary>
 /// Runs once at startup to populate an empty database with roles, demo accounts,
-/// and realistic Bogus-generated content. Scores are rounded to 2 decimal places.
+/// and demo content. Random values (attendance, scores, dates of birth) use a
+/// System.Random with a fixed seed, so every fresh database is identical.
+/// Scores are rounded to 2 decimal places.
 ///
 /// Seeded credentials:
 ///   admin@vgc.ie      / Admin1234!
@@ -122,15 +123,7 @@ public static class DbSeeder
         await db.SaveChangesAsync();
 
         // ── 7. Students ───────────────────────────────────────────────────────
-        // Use typed Faker<T> — avoids the non-generic Faker.UseSeed() issue
-        // and the Random ambiguity with EF's DbFunctionsExtensions.Random
-        var personFaker = new Faker<StudentProfile>("en")
-            .UseSeed(SeedValue); // Typed Faker<T> has UseSeed — this is the correct API
-
-        // We still need raw name/phone/address generation so use the
-        // underlying DataSets via a typed faker's internal context.
-        // Simplest fix: use a System.Random with the fixed seed instead of Bogus
-        // for the fields that caused the ambiguity.
+        // Fixed seed so dates of birth are the same on every fresh database
         var rng = new System.Random(SeedValue);
 
         string[] firstNames = ["Kamille", "Marcel", "Anika", "Lyda"];
@@ -192,7 +185,7 @@ public static class DbSeeder
         await db.SaveChangesAsync();
 
         // ── 9. Attendance (weeks 1-4) ─────────────────────────────────────────
-        // 80% present rate using System.Random with fixed seed – no Bogus ambiguity
+        // 80% present rate, fixed seed so the data is repeatable
         var attRng = new System.Random(SeedValue);
         var attendance = enrolments.SelectMany(e =>
             Enumerable.Range(1, 4).Select(week => new AttendanceRecord
@@ -219,7 +212,6 @@ public static class DbSeeder
         await db.SaveChangesAsync();
 
         // ── 11. Assignment results (System.Random, rounded to 2dp) ────────────
-        // Using System.Random avoids the EF DbFunctionsExtensions.Random clash
         var scoreRng = new System.Random(SeedValue);
         decimal RndScore(double min, double max) =>
             Math.Round((decimal)(min + scoreRng.NextDouble() * (max - min)), 2);
