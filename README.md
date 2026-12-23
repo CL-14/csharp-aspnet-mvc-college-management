@@ -3,6 +3,8 @@
 [![CI](https://github.com/CL-14/csharp-aspnet-mvc-college-management/actions/workflows/ci.yml/badge.svg)](https://github.com/CL-14/csharp-aspnet-mvc-college-management/actions/workflows/ci.yml)
 [![Coverage report](https://img.shields.io/badge/coverage-report-blue)](https://cl-14.github.io/csharp-aspnet-mvc-college-management/)
 
+**Live demo: [college.velvetlogic.dev](https://college.velvetlogic.dev)** (one-click sign-in as admin, faculty or student; made-up data that resets every night)
+
 An ASP.NET Core 10 MVC application for running a multi-campus college: administrators manage branches,
 courses, enrolments and exams; faculty keep gradebooks and attendance for the courses they teach; students
 see their own grades, attendance and exam results once they are released.
