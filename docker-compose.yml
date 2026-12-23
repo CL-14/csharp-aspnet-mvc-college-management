@@ -1,0 +1,16 @@
+# docker compose up --build, then open http://localhost:8080
+services:
+  web:
+    build:
+      context: .
+      dockerfile: src/VgcCollege.Web/Dockerfile
+    environment:
+      TZ: Europe/Dublin
+    ports:
+      - "8080:8080"
+    volumes:
+      - college-data:/data
+    restart: unless-stopped
+
+volumes:
+  college-data:

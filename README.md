@@ -69,6 +69,16 @@ It is generated with a fixed random seed, so a fresh database is always the same
 
 To start again from scratch, delete `vgccollege.db` and run the app again.
 
+### With Docker
+
+```bash
+docker compose up --build
+```
+
+Then open `http://localhost:8080`. The database is kept in a Docker volume.
+To run it as a public demo (one-click sign-in, nightly reset, locked-down container), see
+[docs/demo.md](docs/demo.md).
+
 ## Tests
 
 ```bash

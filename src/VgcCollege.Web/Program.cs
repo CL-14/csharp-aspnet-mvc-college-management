@@ -40,6 +40,9 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("StaffOrAdmin", p => p.RequireRole("Administrator", "Faculty"));
 });
 
+// Public demo mode (Demo__Enabled=true, see docker-compose.demo.yml)
+var demoMode = builder.Configuration.GetValue<bool>("Demo:Enabled");
+
 var app = builder.Build();
 
 // Seed database on startup
@@ -56,6 +59,24 @@ using (var scope = app.Services.CreateScope())
 // It is the app's only exception handler: the built-in UseExceptionHandler is
 // not added, because sitting inside this middleware it would catch everything first.
 app.UseMiddleware<VgcCollege.Web.Middleware.GlobalExceptionMiddleware>();
+
+// In the public demo every visitor shares the same accounts, so the built-in
+// Identity pages that register users or change passwords, emails or accounts
+// are switched off. Signing in and out still works.
+if (demoMode)
+{
+    string[] allowed = ["/Identity/Account/Login", "/Identity/Account/Logout", "/Identity/Account/AccessDenied"];
+    app.Use(async (context, next) =>
+    {
+        var path = context.Request.Path;
+        if (path.StartsWithSegments("/Identity/Account") && !allowed.Any(a => path.StartsWithSegments(a)))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        await next();
+    });
+}
 
 if (app.Environment.IsDevelopment())
 {

@@ -1,0 +1,47 @@
+# Public demo, layered on top of docker-compose.yml:
+#   docker compose -p college-demo -f docker-compose.yml -f docker-compose.demo.yml --profile tunnel up -d --build
+#
+# - One-click sign-in, a "resets every night" banner, and the Identity pages
+#   that change passwords or accounts switched off.
+# - The database lives in memory, so restarting the web container brings back
+#   fresh demo data. Restart it nightly (see docs/demo.md).
+# - Only this machine can reach the site, on port 8091. The optional tunnel
+#   service publishes it through Cloudflare.
+# - Locked down: read-only files, no extra privileges, and limits on memory,
+#   CPU and processes.
+services:
+  web:
+    environment:
+      Demo__Enabled: "true"
+      # Trust the X-Forwarded-Proto header from the tunnel, so the app knows visitors use HTTPS
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    ports: !override
+      - "127.0.0.1:8091:8080"
+    volumes: !reset []
+    tmpfs:
+      - /data:mode=1777,size=64m
+      - /tmp:size=16m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 100
+
+  # Cloudflare Tunnel, only started with --profile tunnel. It reaches the site
+  # over the private compose network, so no port has to be opened.
+  # The token goes in a .env file next to this one.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - web
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    pids_limit: 50
+    profiles: [tunnel]
