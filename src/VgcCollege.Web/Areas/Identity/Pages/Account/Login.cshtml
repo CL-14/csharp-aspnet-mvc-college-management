@@ -1,6 +1,9 @@
 ﻿@page
 @model LoginModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
+    // In the public demo, clicking an account signs in straight away.
+    var demoMode = Configuration.GetValue<bool>("Demo:Enabled");
     ViewData["Title"] = "Sign In"; Layout = "/Views/Shared/_Layout.cshtml";
 }
 
@@ -70,7 +73,7 @@
                     padding:12px 14px;background:var(--color-surface-2);
                     border-radius:8px;cursor:pointer;transition:opacity 0.15s;" onmouseover="this.style.opacity='0.8'"
                      onmouseout="this.style.opacity='1'" onclick="document.getElementById('Input_Email').value='@acct.Item2';
-                    document.getElementById('Input_Password').value='@acct.Item3';">
+                    document.getElementById('Input_Password').value='@acct.Item3';@(demoMode ? "document.forms[0].submit();" : "")">
                     <div>
                         <span style="font-size:14px;font-weight:600;
                         color:var(--color-text);">@acct.Item1</span>
@@ -82,7 +85,14 @@
             }
         </div>
         <p style="font-size:12px;color:var(--color-text-muted);margin-top:10px;margin-bottom:0;">
-            <i class="bi bi-cursor me-1"></i>Click any row to autofill credentials
+            @if (demoMode)
+            {
+                <i class="bi bi-cursor me-1"></i>@:Click an account to sign in. This is a public demo with made-up data, and changes reset every night.
+            }
+            else
+            {
+                <i class="bi bi-cursor me-1"></i>@:Click any row to autofill credentials
+            }
         </p>
     </div>
 

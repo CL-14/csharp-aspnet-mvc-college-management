@@ -982,3 +982,87 @@ dl {
   width: auto;
   min-width: 200px;
 }
+
+/* ── Small screens ───────────────────────────────────────────────────────── */
+/* Phones: the sidebar becomes a scrollable bar of links across the top,
+   the page scrolls as a whole, and side-by-side layouts stack. */
+@media (max-width: 768px) {
+  .app-shell {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sidebar-brand,
+  .sidebar-footer {
+    flex-shrink: 0;
+    border: none;
+    margin-top: 0;
+  }
+
+  .sidebar-brand-text,
+  .nav-section-label,
+  .sidebar-user {
+    display: none;
+  }
+
+  .nav-section {
+    display: flex;
+    flex-shrink: 0;
+    padding: 8px 4px;
+  }
+
+  .nav-item {
+    white-space: nowrap;
+  }
+
+  .sidebar-footer .btn {
+    width: auto !important;
+    white-space: nowrap;
+  }
+
+  .main-area,
+  .page-content {
+    overflow: visible;
+  }
+
+  .page-content {
+    padding: 16px;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .row > [class*="col"] {
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Dashboard number cards: two per row */
+  .row > [class*="col"]:has(> .stat-card) {
+    flex: 0 0 50% !important;
+    max-width: 50% !important;
+  }
+
+  [style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Wide tables scroll sideways instead of stretching the page */
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+}
